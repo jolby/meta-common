@@ -72,7 +72,12 @@ run_load() {
   shift 2
   LOG="/tmp/$(basename "$dir")-$target-LATEST.txt"
   TERM="/tmp/$(basename "$dir")-$target-terminal.txt"
-  (cd "$dir" && FORCE=1 make "$target" SBCL="$SBCL_BIN" QL="$QL_PATH" "$@") >"$TERM" 2>&1
+  # OUTPUT_DIR is pinned to the DIRECTORY name: the log a fixture writes is
+  # $(OUTPUT_DIR)<target>-LATEST.txt, and its default follows PROJECT_SYSTEM,
+  # which is mcf-<dir> (see LOAD_ASD_EXTRA in cl-project.mk). The harness must
+  # not assume a fixture's system name and its directory name are the same.
+  (cd "$dir" && FORCE=1 make "$target" SBCL="$SBCL_BIN" QL="$QL_PATH" \
+     OUTPUT_DIR="/tmp/$(basename "$dir")-" "$@") >"$TERM" 2>&1
   RC=$?
 }
 

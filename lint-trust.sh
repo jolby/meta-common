@@ -75,7 +75,9 @@ logs_for() {
 # gains a receipt, a self-check answered from a cached log would check nothing.
 run_lint() {
   local dir=$1; shift
-  (cd "$dir" && FORCE=1 make lint SBCL="$SBCL_BIN" QL="$QL_PATH" "$@") >"$TERM" 2>&1
+  # OUTPUT_DIR pinned to the directory name; see the same note in load-trust.sh.
+  (cd "$dir" && FORCE=1 make lint SBCL="$SBCL_BIN" QL="$QL_PATH" \
+     OUTPUT_DIR="/tmp/$(basename "$dir")-" "$@") >"$TERM" 2>&1
   RC=$?
 }
 

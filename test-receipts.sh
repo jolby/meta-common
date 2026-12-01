@@ -81,8 +81,10 @@ OUT=
 run_make() {
   local dir=$1; shift
   local term=$SCRATCH/terminal.txt
-  ( cd "$dir" && make "$@" SBCL="$SB" QL="$QL_PATH" GATE_CACHE_DIR="$CACHE" ) \
-    >"$term" 2>&1
+  # OUTPUT_DIR pinned to the directory name: the log this script reads is named
+  # after the DIRECTORY, while the fixture's PROJECT_SYSTEM is mcf-<dir>.
+  ( cd "$dir" && make "$@" SBCL="$SB" QL="$QL_PATH" GATE_CACHE_DIR="$CACHE" \
+      OUTPUT_DIR="/tmp/$(basename "$dir")-" ) >"$term" 2>&1
   RC=$?
   OUT=$(cat "$term")
 }

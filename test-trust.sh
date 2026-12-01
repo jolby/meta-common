@@ -80,7 +80,9 @@ run_make() {
   shift
   local term_log
   term_log="/tmp/$(basename "$dir")-$1-terminal.txt"
-  (cd "$dir" && FORCE=1 make "$@" SBCL="$SBCL_BIN" QL="$QL_PATH") >"$term_log" 2>&1
+  # OUTPUT_DIR pinned to the directory name; see the same note in load-trust.sh.
+  (cd "$dir" && FORCE=1 make "$@" SBCL="$SBCL_BIN" QL="$QL_PATH" \
+     OUTPUT_DIR="/tmp/$(basename "$dir")-") >"$term_log" 2>&1
   RC=$?
 }
 
