@@ -95,6 +95,10 @@ OUTPUT_DIR ?= /tmp/$(subst /,-,$(PROJECT_SYSTEM))-
 # read together, which is what anyone setting it was already assuming.
 TEST_OUTPUT ?= $(OUTPUT_DIR)test-LATEST.txt
 LOAD_OUTPUT ?= $(OUTPUT_DIR)load-LATEST.txt
+# The compilation pass's log (bd-ges). It is a LOAD, judged by load-verdict.sh,
+# so it has its own name rather than borrowing load-LATEST.txt — the same trap
+# force-load fell into when it judged the load target's file it never wrote (bd-t5m).
+FORCE_COMPILE_OUTPUT ?= $(OUTPUT_DIR)force-compile-LATEST.txt
 # Logs for the two targets that do not follow the TEST_OUTPUT name.  Must
 # match what capture-output writes, or the verdict reads a stale file.
 TEST_PACKAGE_OUTPUT ?= $(OUTPUT_DIR)test-package-LATEST.txt
@@ -273,6 +277,7 @@ export PKG REPORT EVAL DYNAMIC_SPACE_SIZE
 # The test gate admits BOTH of its honest endings: PASS, and the no-test-system
 # report (bd-wf7.1 deliberately writes no verdict there).
 GATE_REQUIRE_LOG_test ?= ^(=== VERDICT: PASS|$(NO_TEST_SYSTEM_MARKER)( |$$))
+GATE_REQUIRE_LOG_force-compile ?= ^=== VERDICT: PASS
 GATE_REQUIRE_LOG_test-package ?= ^=== VERDICT: PASS
 GATE_REQUIRE_LOG_test-eval ?= ^=== VERDICT: PASS
 GATE_REQUIRE_LOG_ARG = $(if $(strip $(GATE_REQUIRE_LOG_$(1))),--require-log-match '$(GATE_REQUIRE_LOG_$(1))',)
@@ -337,9 +342,9 @@ endef
 #   $(call force-forms,cogen-tui)  →  --eval '(ql:quickload :cogen-tui)'
 #                                     --eval '(asdf:load-system :cogen-tui :force t)'
 #
-# Used by force-load, fast-force-load, test, test-package, test-eval, generate-goldens
-# and build. Loading starts at ~1s warm; forcing a project this size costs a few seconds
-# of compile, which is the price of the report meaning what it says.
+# Used by force-load, fast-force-load, force-compile, test, test-package, test-eval,
+# generate-goldens and build. Loading starts at ~1s warm; forcing a project this size
+# costs a few seconds of compile, which is the price of the report meaning what it says.
 #
 # A project whose DEPENDENCY tree emits compile warnings that ASDF treats as a failed
 # compile -- CFFI's claw-generated bindings are the known case -- can downgrade that
@@ -364,6 +369,7 @@ force-forms = $(LOAD_FORCE_EXTRA) --eval '(ql:quickload :$(1))' \
         build install demo build-info \
         test-eval test-trust load-trust lint test-receipts \
         test-uncached test-eval-uncached cache-status cache-why cache-clean gate-selftest \
+        force-compile force-compile-uncached test-noforce test-noforce-uncached \
         fresh-build summarize build-report
 
 # Conditional phony targets
@@ -657,6 +663,79 @@ test-uncached: check-quicklisp check-sbcl
 	  --eval '$(TEST_SYSTEM_GUARD)' \
 	  $(call force-forms,$(PROJECT_SYSTEM)) \
 	  $(call force-forms,$(TEST_SYSTEM)) \
+	  --eval '$(TEST_EVAL)') ; \
+	RC=$$?; \
+	if grep -qE '$(NO_TEST_SYSTEM_GREP)' $(TEST_OUTPUT) 2>/dev/null; then \
+	  exit 0; \
+	fi; \
+	TEST_SUMMARY_PATTERN='$(TEST_SUMMARY_PATTERN)' TEST_REQUIRE_SUMMARY=$(TEST_REQUIRE_SUMMARY) \
+	  bash $(TEST_VERDICT_SH) --target test --require-summary $(TEST_OUTPUT) $$RC
+
+# ── Compile first, then run two readers side by side (bd-ges) ──────────────
+# `make test` compiles both systems (the bd-fyv honest-recompilation rule) AND
+# runs the suite, in one image. Both of those stay. What follows from them is
+# that `make test` cannot run at the same time as anything else that LOADS this
+# system: the force writes fasls into the shared ASDF output cache while the
+# other process reads them, and a half-written fasl read is a silent wrong
+# binary — exactly the hazard that rule exists to prevent.
+#
+# So the compilation becomes a PASS of its own, followed by halves that only read:
+#
+#   make force-compile                 # one image, nothing else running
+#   make -j2 test-noforce gates-fast   # both halves read the fasls above
+#
+# The pair is only sound because nothing writes a fasl while it runs. A sweep
+# that runs the pair MUST run force-compile first; `test-noforce` on its own is a
+# reader with no compiler in front of it, which is fine when nothing else loads
+# (the ordinary single-process case) — and that case is exactly what `make test`
+# is for, because it also compiles.
+#
+# FORCE_COMPILE_PRELUDE is where a project runs its EMITTERS: it is expanded
+# AFTER the first quickload, which is what an emitter needs (it calls functions in
+# the system), and BEFORE the force, which is what the pair needs — an emitter
+# rewrites a generated file that is part of the system, so the compile has to come
+# last or the fasls would be stale against what the readers load. `render-parity`'s
+# scenes/demos emitters are the reason it exists.
+#
+# The test system is compiled only when it EXISTS: a repo with no test system is a
+# documented shape (see the NO TEST SYSTEM guard above), and forcing a system that
+# does not exist would turn the pass red for a reason that has nothing to do with
+# the code.
+#
+# It is receipted like every gate. A hit means the sources are byte-identical to the
+# last green compile, which is the case where compiling again would produce the same
+# fasls; the readers that follow are keyed on the same inputs, so a hit here is a hit
+# there too and nothing loads at all.
+FORCE_COMPILE_PRELUDE ?=
+FORCE_COMPILE_TEST_SYSTEM_EVAL = (let ((system (asdf:find-system "$(TEST_SYSTEM)" nil))) (if system (asdf:load-system system :force t) (format t "~&force-compile: no test system ~A — compiled ~A only.~%" "$(TEST_SYSTEM)" "$(PROJECT_SYSTEM)")))
+
+force-compile: check-quicklisp check-sbcl
+	@$(call gate-receipt-prefix,force-compile,$(FORCE_COMPILE_OUTPUT)) $(MAKE) --no-print-directory force-compile-uncached
+
+force-compile-uncached: check-quicklisp check-sbcl
+	$(call capture-output,force-compile,$(SBCL_RUN) \
+	  --eval '(ql:quickload :$(PROJECT_SYSTEM))' \
+	  $(FORCE_COMPILE_PRELUDE) \
+	  $(call force-forms,$(PROJECT_SYSTEM)) \
+	  --eval '$(FORCE_COMPILE_TEST_SYSTEM_EVAL)') ; \
+	RC=$$?; \
+	bash $(LOAD_VERDICT_SH) --target force-compile $(LOAD_VERDICT_ARGS) \
+	  '$(FORCE_COMPILE_OUTPUT)' $$RC
+
+# The same suite run, WITHOUT the two force-forms calls — the only difference from
+# test-uncached, and that is a requirement rather than a coincidence: the same
+# TEST_EVAL, the same $(TEST_OUTPUT), the same NO TEST SYSTEM early exit and the
+# same test-verdict.sh wrapper, so the log and the verdict a reader inspects are the
+# ones `make test` writes. It is receipted under the name `test` for the same reason:
+# one log, one verdict, one receipt.
+#
+# Use it BESIDE something else that loads this system, with force-compile in front.
+test-noforce: check-quicklisp check-sbcl
+	@$(call gate-receipt-prefix,test,$(TEST_OUTPUT)) $(MAKE) --no-print-directory test-noforce-uncached
+
+test-noforce-uncached: check-quicklisp check-sbcl
+	$(call capture-output,test,$(SBCL_RUN) \
+	  --eval '$(TEST_SYSTEM_GUARD)' \
 	  --eval '$(TEST_EVAL)') ; \
 	RC=$$?; \
 	if grep -qE '$(NO_TEST_SYSTEM_GREP)' $(TEST_OUTPUT) 2>/dev/null; then \
