@@ -76,8 +76,8 @@ logs_for() {
 run_lint() {
   local dir=$1; shift
   # OUTPUT_DIR pinned to the directory name; see the same note in load-trust.sh.
-  (cd "$dir" && FORCE=1 make lint SBCL="$SBCL_BIN" QL="$QL_PATH" \
-     OUTPUT_DIR="/tmp/$(basename "$dir")-" "$@") >"$TERM" 2>&1
+  (cd "$dir" && FORCE=1 make OUTPUT_DIR="/tmp/$(basename "$dir")-" lint \
+     SBCL="$SBCL_BIN" QL="$QL_PATH" "$@") >"$TERM" 2>&1
   RC=$?
 }
 

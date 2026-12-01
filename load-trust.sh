@@ -76,8 +76,11 @@ run_load() {
   # $(OUTPUT_DIR)<target>-LATEST.txt, and its default follows PROJECT_SYSTEM,
   # which is mcf-<dir> (see LOAD_ASD_EXTRA in cl-project.mk). The harness must
   # not assume a fixture's system name and its directory name are the same.
-  (cd "$dir" && FORCE=1 make "$target" SBCL="$SBCL_BIN" QL="$QL_PATH" \
-     OUTPUT_DIR="/tmp/$(basename "$dir")-" "$@") >"$TERM" 2>&1
+  # It comes BEFORE the caller's arguments so a stage that sets its own OUTPUT_DIR
+  # (the bd-235 check does, on purpose) still wins: the LAST assignment on a make
+  # command line is the one that takes effect.
+  (cd "$dir" && FORCE=1 make OUTPUT_DIR="/tmp/$(basename "$dir")-" "$target" \
+     SBCL="$SBCL_BIN" QL="$QL_PATH" "$@") >"$TERM" 2>&1
   RC=$?
 }
 
