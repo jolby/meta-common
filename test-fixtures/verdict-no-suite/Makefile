@@ -1,7 +1,7 @@
 # Fixture project for `make test-trust` — a "suite" that never runs because
 # the system has no test-op.  The pre-bd-xvg test target called this a pass.
 
-PROJECT_SYSTEM := verdict-no-suite
+PROJECT_SYSTEM := mcf-verdict-no-suite
 
 # This fixture's definition is <name>.asd.txt, NOT <name>.asd: a *.asd file under
 # .cl-make is picked up by quicklisp's recursive local-projects scan once per

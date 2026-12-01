@@ -8,7 +8,7 @@
 ;;;; cannot be the load failing at warns.lisp: it is the detector surviving a
 ;;;; warning and still finding the trap behind it.
 
-(defsystem "lint-warns-trap"
+(defsystem "mcf-lint-warns-trap"
   :version "0.0.1"
   :description "Fixture: a warning, then a docstring that swallows its body (bd-twd)."
   :serial t

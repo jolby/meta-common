@@ -15,7 +15,7 @@
 ;;;; hatch, so the hatch did not work. The new verdict tolerates the warning,
 ;;;; REPORTS it (count and log), and does not gate on it.
 
-(defsystem "load-tolerated-warning"
+(defsystem "mcf-load-tolerated-warning"
   :version "0.0.1"
   :description "Fixture: a real WARNING that is benign for a load gate (bd-t5m)."
   :serial t

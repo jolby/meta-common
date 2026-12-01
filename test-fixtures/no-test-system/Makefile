@@ -11,7 +11,7 @@
 # Uses the real shared Makefile so the self-check exercises the actual test
 # target rather than a copy of it.
 
-PROJECT_SYSTEM := no-test-system
+PROJECT_SYSTEM := mcf-no-test-system
 
 # This fixture's definition is <name>.asd.txt, NOT <name>.asd: a *.asd file under
 # .cl-make is picked up by quicklisp's recursive local-projects scan once per

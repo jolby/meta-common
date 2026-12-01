@@ -12,7 +12,7 @@
 # assembles that marker at run time, so `test: NO TEST SYSTEM` appears NOWHERE
 # here; test-trust.sh asserts that, and asserts this fixture goes red.
 
-PROJECT_SYSTEM := verdict-broken-build
+PROJECT_SYSTEM := mcf-verdict-broken-build
 
 # This fixture's definition is <name>.asd.txt, NOT <name>.asd: a *.asd file under
 # .cl-make is picked up by quicklisp's recursive local-projects scan once per

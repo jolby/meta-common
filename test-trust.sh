@@ -156,7 +156,7 @@ LOG=$(log_for "$FIXTURES/no-test-system" test)
 run_make "$FIXTURES/no-test-system" test
 check "no-test-system: make test exits 0"                    "$(is "$RC")"
 check "no-test-system: the log says NO TEST SYSTEM"           "$(is "$(grep -qF 'test: NO TEST SYSTEM' "$LOG"; echo $?)")"
-check "no-test-system: it names the system that is missing"   "$(is "$(grep -qF 'no-test-system/tests does not exist' "$LOG"; echo $?)")"
+check "no-test-system: it names the system that is missing"   "$(is "$(grep -qF 'mcf-no-test-system/tests does not exist' "$LOG"; echo $?)")"
 check "no-test-system: it points at TEST_ALTERNATIVE"         "$(is "$(grep -qF 'make codegen-test' "$LOG"; echo $?)")"
 check "no-test-system: it says no assertions ran"             "$(is "$(grep -qF 'no assertions were run' "$LOG"; echo $?)")"
 # The distinction that matters. A VERDICT line here would mean the shared target

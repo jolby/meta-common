@@ -11,8 +11,8 @@
 # Uses the real shared Makefile so the self-check exercises the actual lint
 # target rather than a copy of it.
 
-PROJECT_SYSTEM := lint-trap-in-test
-TEST_SYSTEM := lint-trap-in-test/test
+PROJECT_SYSTEM := mcf-lint-trap-in-test
+TEST_SYSTEM := mcf-lint-trap-in-test/test
 
 # This fixture's definition is <name>.asd.txt, NOT <name>.asd: a *.asd file under
 # .cl-make is picked up by quicklisp's recursive local-projects scan once per
@@ -26,6 +26,6 @@ TEST_SYSTEM := lint-trap-in-test/test
 ASDF_SOURCE_REGISTRY := yes
 
 LINT_SOURCE_DIRS := src test
-LINT_EXTRA_SYSTEMS := lint-trap-in-test/test
+LINT_EXTRA_SYSTEMS := mcf-lint-trap-in-test/test
 
 include ../../cl-project.mk

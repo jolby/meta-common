@@ -391,6 +391,16 @@ and runs, no warning), which is what =LOAD_ASD_EXTRA= in =cl-project.mk= does fo
 every target that loads the project.  A real project has no =.asd.txt= next to its
 Makefile, so =LOAD_ASD_EXTRA= expands to nothing for it.
 
+The fixture SYSTEM names carry an =mcf-= prefix (=meta-common fixture=) for the
+same reason.  A checkout that has not taken this submodule commit still has the
+old =<name>.asd=, so the old name is still in the machine's quicklisp index, and
+QUICKLOAD prefers its own index over a system that was just registered with
+=load-asd=.  That is measurable, not theoretical: with the old names, =make
+load-trust= compiled =~/work/IDEAS/repos/gdrive/.cl-make/test-fixtures/load-undefined/src/calls.lisp=
+instead of the fixture's own copy and reported a deliberately undefined symbol as
+GREEN, because the verdict matches undefined symbols against THIS project's
+sources.  A unique name makes the fixture immune to every stale checkout.
+
 *** "A green run must say it judged something" (bd-829)
 
 =make test-trust='s seventh case is the one that keeps this honest, and it came

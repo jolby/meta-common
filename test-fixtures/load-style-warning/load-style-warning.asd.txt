@@ -9,7 +9,7 @@
 ;;;; bd-t5m that says a load gate must not be red on healthy code: the style
 ;;;; warning is REAL — the log must still show it — and it is not a defect.
 
-(defsystem "load-style-warning"
+(defsystem "mcf-load-style-warning"
   :version "0.0.1"
   :description "Fixture: style-warnings only, so every load target is green (bd-t5m)."
   :serial t

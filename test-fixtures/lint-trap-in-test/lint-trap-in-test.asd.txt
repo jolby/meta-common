@@ -9,15 +9,15 @@
 ;;;; The test system carries no test-op and no assertion library: the fixture
 ;;;; exists to be COMPILED, not run.
 
-(defsystem "lint-trap-in-test"
+(defsystem "mcf-lint-trap-in-test"
   :version "0.0.1"
   :description "Fixture: the docstring trap is in a directory outside the default filter."
   :serial t
   :components ((:file "src/clean")))
 
-(defsystem "lint-trap-in-test/test"
+(defsystem "mcf-lint-trap-in-test/test"
   :version "0.0.1"
   :description "Fixture: the test system that owns test/trap2.lisp."
-  :depends-on ("lint-trap-in-test")
+  :depends-on ("mcf-lint-trap-in-test")
   :serial t
   :components ((:file "test/trap2")))

@@ -8,7 +8,7 @@
 ;;;; Deliberately does NOT depend on parachute: this fixture must not need a
 ;;;; test framework to prove there is no suite.
 
-(defsystem "no-test-system"
+(defsystem "mcf-no-test-system"
   :version "0.0.1"
   :description "Fixture: a project with no test system at all."
   :serial t

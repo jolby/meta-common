@@ -9,15 +9,15 @@
 ;;;;
 ;;;; `make test-trust` asserts the test target reports FAIL here.
 
-(defsystem "verdict-eval-fail"
+(defsystem "mcf-verdict-eval-fail"
   :version "0.0.1"
   :description "Fixture: a suite whose only failure is an unevaluated test."
   :depends-on ("parachute")
-  :in-order-to ((test-op (test-op "verdict-eval-fail/tests"))))
+  :in-order-to ((test-op (test-op "mcf-verdict-eval-fail/tests"))))
 
-(defsystem "verdict-eval-fail/tests"
+(defsystem "mcf-verdict-eval-fail/tests"
   :description "Test system for the verdict-eval-fail fixture."
-  :depends-on ("verdict-eval-fail" "parachute")
+  :depends-on ("mcf-verdict-eval-fail" "parachute")
   :components ((:file "tests"))
   :perform (test-op (op c)
              (declare (ignore op c))

@@ -7,12 +7,12 @@
 ;;;; reported success for a suite that never ran (bd-xvg title).
 ;;;; `make test-trust` asserts the target reports FAIL.
 
-(defsystem "verdict-no-suite"
+(defsystem "mcf-verdict-no-suite"
   :version "0.0.1"
   :description "Fixture: a system whose test-op runs nothing."
   :depends-on ("parachute"))
 
-(defsystem "verdict-no-suite/tests"
+(defsystem "mcf-verdict-no-suite/tests"
   :description "Test system that defines a package and no tests."
-  :depends-on ("verdict-no-suite")
+  :depends-on ("mcf-verdict-no-suite")
   :components ((:file "empty-tests")))

@@ -16,7 +16,7 @@
 ;;;; src/calls.lisp — an undefined FUNCTION — so the detector is proven on both
 ;;;; condition classes the bead names: "Undefined variable", "Undefined function".
 
-(defsystem "load-undefined"
+(defsystem "mcf-load-undefined"
   :version "0.0.1"
   :description "Fixture: an undefined variable and an undefined function (bd-t5m)."
   :serial t

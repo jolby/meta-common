@@ -8,7 +8,7 @@
 ;;;; have been true and meaningless, and in the real project (stratodendron) it
 ;;;; was simply a red precondition instead.
 
-(defsystem "lint-warns"
+(defsystem "mcf-lint-warns"
   :version "0.0.1"
   :description "Fixture: a compile warning with no lint defect (bd-twd)."
   :serial t

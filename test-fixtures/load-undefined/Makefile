@@ -3,7 +3,7 @@
 # Uses the real shared Makefile so the self-check exercises the actual load
 # targets (and their one verdict), not a copy of it.
 
-PROJECT_SYSTEM := load-undefined
+PROJECT_SYSTEM := mcf-load-undefined
 
 # This fixture's definition is <name>.asd.txt, NOT <name>.asd: a *.asd file under
 # .cl-make is picked up by quicklisp's recursive local-projects scan once per

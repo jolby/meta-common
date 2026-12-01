@@ -5,7 +5,7 @@
 # Uses the real shared Makefile so the self-check exercises the actual lint
 # target rather than a copy of it.
 
-PROJECT_SYSTEM := lint-warns-trap
+PROJECT_SYSTEM := mcf-lint-warns-trap
 
 # This fixture's definition is <name>.asd.txt, NOT <name>.asd: a *.asd file under
 # .cl-make is picked up by quicklisp's recursive local-projects scan once per
