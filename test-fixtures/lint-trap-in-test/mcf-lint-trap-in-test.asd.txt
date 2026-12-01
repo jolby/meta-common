@@ -1,4 +1,4 @@
-;;;; lint-trap-in-test.asd — fixture for `make lint-trust` (bd-lnz).
+;;;; mcf-lint-trap-in-test.asd.txt — fixture for `make lint-trust` (bd-lnz).
 ;;;;
 ;;;; Two systems on purpose. The trap lives in the TEST system, which is a
 ;;;; sibling of the primary system rather than a component of it — the same

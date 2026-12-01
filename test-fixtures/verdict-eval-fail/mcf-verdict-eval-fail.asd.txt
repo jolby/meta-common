@@ -1,4 +1,4 @@
-;;;; verdict-eval-fail.asd — fixture for `make test-trust` in cl-project.mk
+;;;; mcf-verdict-eval-fail.asd.txt — fixture for `make test-trust` in cl-project.mk
 ;;;;
 ;;;; A tiny ASDF system that reproduces the reporting trap in bd-xvg: the
 ;;;; suite has one passing test and one test whose body signals an unhandled

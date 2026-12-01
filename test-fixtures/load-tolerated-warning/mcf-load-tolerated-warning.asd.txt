@@ -1,4 +1,4 @@
-;;;; load-tolerated-warning.asd — fixture for `make load-trust` in cl-project.mk
+;;;; mcf-load-tolerated-warning.asd.txt — fixture for `make load-trust` in cl-project.mk
 ;;;;
 ;;;; A system whose compile produces a REAL (not style) WARNING that is benign
 ;;;; for a load gate: the same function defined twice in one file, which SBCL

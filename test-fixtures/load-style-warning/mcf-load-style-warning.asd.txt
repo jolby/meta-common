@@ -1,4 +1,4 @@
-;;;; load-style-warning.asd — fixture for `make load-trust` in cl-project.mk
+;;;; mcf-load-style-warning.asd.txt — fixture for `make load-trust` in cl-project.mk
 ;;;;
 ;;;; A system whose compile produces STYLE-WARNINGs and nothing else: an unused
 ;;;; variable, which SBCL reports as "; caught STYLE-WARNING: The variable X is

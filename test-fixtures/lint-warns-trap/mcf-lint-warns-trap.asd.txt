@@ -1,4 +1,4 @@
-;;;; lint-warns-trap.asd — fixture for `make lint-trust` (bd-twd).
+;;;; mcf-lint-warns-trap.asd.txt — fixture for `make lint-trust` (bd-twd).
 ;;;;
 ;;;; Same warning-producing first file as the lint-warns fixture, then a file
 ;;;; whose DOCSTRING ends at an inner double quote. The rest of that sentence

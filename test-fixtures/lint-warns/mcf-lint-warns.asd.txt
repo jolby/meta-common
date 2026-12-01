@@ -1,4 +1,4 @@
-;;;; lint-warns.asd — fixture for `make lint-trust` in cl-project.mk
+;;;; mcf-lint-warns.asd.txt — fixture for `make lint-trust` in cl-project.mk
 ;;;;
 ;;;; A tiny system whose force-load produces a compile WARNING (warns.lisp) and
 ;;;; whose remaining source has nothing for lint to find (clean.lisp). `make

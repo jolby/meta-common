@@ -1,4 +1,4 @@
-;;;; verdict-pass.asd — fixture for `make test-trust` in cl-project.mk
+;;;; mcf-verdict-pass.asd.txt — fixture for `make test-trust` in cl-project.mk
 ;;;;
 ;;;; A tiny ASDF system whose suite really passes.  `make test-trust` asserts
 ;;;; that the shared test target reports PASS for it and exits 0, so a fix
