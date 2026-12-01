@@ -194,17 +194,41 @@ else
   SBCL_CMD := $(SBCL)
 endif
 
-# ── Derived convenience variables ─────────────────────────────────────────
+# ── A system definition ASDF must NOT find by name ────────────────────────
+# ASDF finds a system by looking for <name>.asd, so ANY .asd file is visible to
+# quicklisp's recursive local-projects scan — and .cl-make is a submodule in every
+# project in every umbrella, so the trust fixtures were registered once per
+# checkout. Measured 2026-11-30: 572 of the 1243 entries in
+# ~/quicklisp/local-projects/system-index.txt were .cl-make fixtures, and one
+# fixture system name appeared 52 times, so ASDF:find-system answered with
+# whichever copy had the shortest path — in another umbrella's checkout, pointing
+# at another submodule commit. Quicklisp tie-breaks on the shortest namestring,
+# so it was deterministic and wrong rather than random, which is worse.
+#
+# The fix: keep such a definition as <name>.asd.txt and load it explicitly.
+# ASDF's LOAD-ASD reads a definition file whatever its name (measured: the system
+# registers, loads by name and runs with no warning), and quicklisp's scan cannot
+# see it, so a fixture stops being a system the whole machine can load by
+# accident.
+#
+# LOAD_ASD_EXTRA is EMPTY for every real project — there is no .asd.txt next to
+# its Makefile — and it is part of SBCL_QL and SBCL_RUN so every target that
+# loads this project gets it first, after quicklisp's setup (which is where ASDF
+# arrives).
+LOAD_ASD_FILE = $(if $(wildcard $(PROJECT_DIR)/$(PROJECT_SYSTEM).asd),,$(wildcard $(PROJECT_DIR)/$(PROJECT_SYSTEM).asd.txt))
+LOAD_ASD_EXTRA = $(if $(strip $(LOAD_ASD_FILE)),--eval '(asdf:load-asd (truename "$(LOAD_ASD_FILE)"))',)
+
+# ── Derived convenience variables ───────────────────────────────────────
 # SBCL_QL: lightweight — Quicklisp only, no ASDF source registry.
 #   Use for demos and fast dev cycles (~1-2s startup).
-SBCL_QL = $(SBCL_CMD) $(SBCL_FLAGS) --eval '(load "$(QL)")'
+SBCL_QL = $(SBCL_CMD) $(SBCL_FLAGS) --eval '(load "$(QL)")' $(LOAD_ASD_EXTRA)
 
 # SBCL_RUN: full — Quicklisp + ASDF source registry for auto-discovering
 #   sibling repos.  Set ASDF_SOURCE_REGISTRY=yes for full registry.
 ifeq ($(ASDF_SOURCE_REGISTRY),no)
   SBCL_RUN = $(SBCL_QL)
 else
-  SBCL_RUN = $(SBCL_CMD) $(SBCL_FLAGS) $(QL_BOOT) $(ASDF_BOOT)
+  SBCL_RUN = $(SBCL_CMD) $(SBCL_FLAGS) $(QL_BOOT) $(ASDF_BOOT) $(LOAD_ASD_EXTRA)
 endif
 
 # ── Gate receipts (bd-sbf) ────────────────────────────────────────────────
@@ -514,8 +538,8 @@ load-summary:
 	fi
 
 # `make load-trust` — is the load verdict still a verdict? (bd-t5m)
-# Runs the REAL load targets against fixture projects in test-fixtures/, the way
-# test-trust and lint-trust drive the real test and lint targets:
+# Runs the REAL load targets against the fixture projects in test-fixtures/, the
+# way test-trust and lint-trust drive the real test and lint targets:
 #   load-style-warning     style-warnings only                          -> GREEN
 #   load-tolerated-warning a real 'caught WARNING' the project declared
 #                          benign with LOAD_FORCE_EXTRA                -> GREEN
@@ -526,6 +550,10 @@ load-summary:
 # real SBCL log, so the predicate is checked independently of the fixtures.
 # Without the first two, a red on the third could be anything; without the third
 # the green could be a gate that never looks.
+#
+# A fixture's definition is <name>.asd.txt, not <name>.asd, so quicklisp's
+# recursive local-projects scan cannot register it once per .cl-make checkout;
+# LOAD_ASD_EXTRA is what loads it, and everything else here is the real target.
 load-trust: check-quicklisp check-sbcl
 	@bash $(_CL_MK_DIR)load-trust.sh "$(_CL_MK_DIR)" "$(SBCL)" "$(QL)"
 
@@ -800,7 +828,7 @@ test-summary:
 	fi
 
 # ── Verdict self-check ────────────────────────────────────────────────────
-# Runs the fixture systems in test-fixtures/ through the real test targets and
+# Runs the fixture projects in test-fixtures/ through the real test targets and
 # asserts the verdict is right: a green suite passes; a suite whose only
 # failure is a test that failed to evaluate fails, with its log saying FAIL; a
 # suite that never ran fails too.  This is the regression test for bd-xvg — a

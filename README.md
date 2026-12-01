@@ -25,7 +25,7 @@ include .cl-make/cl-project.mk
 | `cl-project.mk` | Common Lisp project Makefile |
 | `test-verdict.sh` | Computes the one authoritative PASS/FAIL verdict for a test log |
 | `test-trust.sh` | Self-check: do the fixtures get the verdict they deserve? |
-| `test-fixtures/` | Fixture systems for `make test-trust` (green, unevaluated, no suite) |
+| `test-fixtures/` | Fixture projects for `make test-trust`/`load-trust`/`lint-trust` (green, unevaluated, no suite). Their definitions are `<name>.asd.txt`, loaded by `LOAD_ASD_EXTRA`, so quicklisp cannot register them per checkout |
 | `fresh-build.lisp` | SBCL fresh-build with condition capture |
 | `summarize-build.lisp` | Human-readable build output summarizer |
 | `parse-build-log.lisp` | Build log parser |

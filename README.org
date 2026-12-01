@@ -367,12 +367,29 @@ suite that never ran (a system whose =test-op= does nothing exits 0 and
 prints no summary).
 
 =make test-trust= is the regression test for all of this.  It runs five
-fixture systems in =test-fixtures/= through the real targets and asserts
+fixture projects in =test-fixtures/= through the real targets and asserts
 that a green suite PASSes, that a suite whose only failure is an unevaluated
 test FAILs (while its counters still say =Failed: 0=), that a suite
 that never ran FAILs too, that a project with no suite says so instead of
 failing, and that a suite which does not even COMPILE is red, unjudged and
 never receipted (45 checks, ~95 s).  Run it after changing any of this machinery.
+
+**** Fixture definitions are =<name>.asd.txt= on purpose
+
+ASDF finds a system by looking for =<name>.asd=, and Quicklisp keeps a
+=system-index.txt= of every =.asd= file under =local-projects/=, found by a
+RECURSIVE walk.  =.cl-make= is a submodule in every project of every umbrella,
+so a fixture kept as a real =.asd= is registered once per checkout: measured
+2026-11-30, 572 of the 1243 index entries were fixtures, and one fixture system
+name resolved to 52 copies — Quicklisp tie-breaks on the SHORTEST namestring, so
+=asdf:find-system= answered with another umbrella's checkout, pointing at another
+submodule commit.
+
+So the fixtures' definitions here are =<name>.asd.txt=.  ASDF's =load-asd= reads a
+definition file whatever its name (measured: the system registers, loads by name
+and runs, no warning), which is what =LOAD_ASD_EXTRA= in =cl-project.mk= does for
+every target that loads the project.  A real project has no =.asd.txt= next to its
+Makefile, so =LOAD_ASD_EXTRA= expands to nothing for it.
 
 *** "A green run must say it judged something" (bd-829)
 
