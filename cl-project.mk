@@ -702,10 +702,15 @@ test-uncached: check-quicklisp check-sbcl
 # does not exist would turn the pass red for a reason that has nothing to do with
 # the code.
 #
-# It is receipted like every gate. A hit means the sources are byte-identical to the
-# last green compile, which is the case where compiling again would produce the same
-# fasls; the readers that follow are keyed on the same inputs, so a hit here is a hit
-# there too and nothing loads at all.
+# It is receipted like every gate, and a hit speaks about the SOURCES, not about the
+# cache's history: byte-identical sources would compile to the same fasls, and the
+# readers that follow are keyed on the same inputs, so a hit here is a hit there too
+# and nothing loads at all. What a hit does NOT promise is that nothing recompiled in
+# between — a sabotage run, a sidecar reload or another checkout can leave the cache
+# newer than this receipt's run. That is self-healing rather than dangerous: ASDF
+# recompiles a fasl older than its source on the next load, and FORCE=1 says do it
+# now. The safety property the sweep needs is only that no process reads a fasl while
+# another writes one, and ordering the passes is what buys that.
 FORCE_COMPILE_PRELUDE ?=
 FORCE_COMPILE_TEST_SYSTEM_EVAL = (let ((system (asdf:find-system "$(TEST_SYSTEM)" nil))) (if system (asdf:load-system system :force t) (format t "~&force-compile: no test system ~A — compiled ~A only.~%" "$(TEST_SYSTEM)" "$(PROJECT_SYSTEM)")))
 
