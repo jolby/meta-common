@@ -795,6 +795,43 @@ accepts explicit directories:
 
 Exit 0 = clean.  Non-zero = found unicode (printed with =file:line:char=).
 
+** ~cl-source-registry-gen~ — An ASDF Source Registry That Does Not Walk The World
+
+Writes =~/.config/common-lisp/source-registry.conf= as one NON-RECURSIVE
+=(:directory …)= per local project, instead of the usual recursive
+=(:tree "~/quicklisp/local-projects/")=. ASDF walks that tree on every Lisp
+image start: measured 2026-11-30 on this machine — 255 projects, 57,417
+directories, 1,563 =.asd= files, 4.8 s per image, paid by every REPL, every gate,
+every sidecar and every test run. The generated form boots in 0.4 s and takes
+3.1 s to quickload render-parity plus its test system, against 7.3 s.
+
+#+begin_src bash
+cl-source-registry-gen                       # to stdout
+cl-source-registry-gen -o /path/to/conf      # the normal use
+cl-source-registry-gen -d /other/projects    # another projects directory
+#+end_src
+
+Regenerate BY HAND after adding a project to =local-projects/=; nothing rewrites
+the dotfile for you, on purpose. A stale list is safe — an unregistered project
+is still found by quicklisp's own lookup, just more slowly.
+
+Two traps this script exists to avoid, both measured:
+
+- **Deleting the =:tree= line without generating the list is slower, not faster**
+  (18.8 s for the same load), because quicklisp then rescans =local-projects= on
+  every system-name lookup.
+- **A system whose =.asd= sits in a SUBDIRECTORY of a project is not registered.**
+  Those are listed in the generated file under =Skipped:=, so a diff says what
+  dropped out. On this machine every one of them still resolves through
+  quicklisp's dist.
+
+It lives here rather than in a dotfiles repo because it is build infrastructure:
+the one file every project's Lisp image reads. Installed to =~/.local/bin/=:
+
+#+begin_src bash
+install -m 755 cl-source-registry-gen ~/.local/bin/cl-source-registry-gen
+#+end_src
+
 ** ~gate-receipt.sh~ — Incremental Gate Receipts
 
 run= by =cl-project.mk= for every receipted gate; documented in

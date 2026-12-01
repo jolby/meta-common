@@ -35,6 +35,7 @@ include .cl-make/cl-project.mk
 | `new-worktree.sh` | Create worktree with metadata symlinks |
 | `remove-worktree.sh` | Remove worktree (with confirmation) |
 | `check-unicode.sh` | Unicode character checker |
+| `cl-source-registry-gen` | An ASDF source registry that does not walk every project |
 
 ## Updating
 
